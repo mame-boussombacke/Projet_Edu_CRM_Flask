@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} — Edu.CRM{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('courses.list_courses') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+  </a>
+</div>
+
+<div class="row g-4">
+
+  <!-- Infos du cours -->
+  <div class="col-md-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-journal-bookmark me-2"></i>{{ course.title }}</h5>
+      </div>
+      <div class="card-body">
+        <p class="mb-2">
+          <strong>ID :</strong>
+          <span class="badge bg-secondary">{{ course.id }}</span>
+        </p>
+        <p class="mb-2">
+          <strong>Enseignant :</strong>
+          {% if teacher %}
+            {{ teacher.name }}
+            <span class="text-muted">({{ teacher.speciality }})</span>
+          {% else %}
+            <span class="text-muted fst-italic">Non assigné</span>
+          {% endif %}
+        </p>
+        <p class="mb-0">
+          <strong>Étudiants inscrits :</strong>
+          <span class="badge bg-info text-dark">{{ course.student_ids | length }}</span>
+        </p>
+      </div>
+      <div class="card-footer text-end">
+        <form action="{{ url_for('courses.delete_course', course_id=course.id) }}"
+              method="POST"
+              onsubmit="return confirm('Supprimer ce cours définitivement ?')">
+          <button type="submit" class="btn btn-sm btn-danger">
+            <i class="bi bi-trash me-1"></i> Supprimer le cours
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Étudiants inscrits -->
+  <div class="col-md-7">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-success text-white">
+        <h6 class="mb-0"><i class="bi bi-people-fill me-2"></i>Étudiants inscrits</h6>
+      </div>
+      <div class="card-body p-0">
+        {% if enrolled %}
+        <ul class="list-group list-group-flush">
+          {% for student in enrolled %}
+          {% if student %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-person me-2 text-success"></i>{{ student.name }}</span>
+            <form action="{{ url_for('courses.remove_student', course_id=course.id, student_id=student.id) }}"
+                  method="POST">
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-person-dash"></i> Retirer
+              </button>
+            </form>
+          </li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted fst-italic p-3 mb-0">Aucun étudiant inscrit pour le moment.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Inscrire un nouvel étudiant -->
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <h6 class="mb-0"><i class="bi bi-person-plus me-2 text-primary"></i>Inscrire un étudiant</h6>
+      </div>
+      <div class="card-body">
+        {% if not_enrolled %}
+        <form action="{{ url_for('courses.assign_student', course_id=course.id) }}" method="POST"
+              class="d-flex gap-2">
+          <select name="student_id" class="form-select" required>
+            <option value="" disabled selected>— Choisir un étudiant —</option>
+            {% for student in not_enrolled %}
+            <option value="{{ student.id }}">{{ student.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary text-nowrap">
+            <i class="bi bi-person-plus me-1"></i> Inscrire
+          </button>
+        </form>
+        {% else %}
+        <p class="text-muted fst-italic mb-0">
+          <i class="bi bi-check-all me-1"></i>
+          Tous les étudiants sont déjà inscrits à ce cours.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
